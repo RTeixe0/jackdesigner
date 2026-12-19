@@ -6,11 +6,14 @@ import { servicos, projetos, meta, site, fotoDe } from "@/data/catalogo";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-export const metadata = meta(
-  "/",
-  "Fachadas e letreiros em Mogi Guaçu e Mogi Mirim | Jack Designer",
-  "Fachadas em ACM, letras caixa e luminosos em LED em Mogi Guaçu e Mogi Mirim. Veja projetos e peça um orçamento com visita ao seu estabelecimento.",
-);
+export const metadata = {
+  ...meta(
+    "/",
+    "Fachadas e letreiros em Mogi Guaçu e Mogi Mirim | Jack Designer",
+    "Fachadas em ACM, letras caixa e luminosos em LED em Mogi Guaçu e Mogi Mirim. Veja projetos e peça um orçamento com visita ao seu estabelecimento.",
+  ),
+  verification: { google: "1lrazS0Dwfmp0NeaT0Y1E6jT0iUoVGUM6Yot0g5YEkU" },
+};
 export default function Home() {
   return (
     <>
