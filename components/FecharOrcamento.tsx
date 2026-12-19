@@ -1,7 +1,7 @@
 // components/FecharOrcamento.tsx
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Phone, CheckCircle2, Shield, Timer, Sparkles } from "lucide-react";
 import { track, gtagEvent } from "@/lib/gtag";
 
@@ -28,12 +28,12 @@ export default function FecharOrcamento() {
   const [service, setService] = useState<string>(SERVICES[0]);
   const [message, setMessage] = useState("");
   const [agree, setAgree] = useState(false);
-  const [utm, setUtm] = useState<UTM>({});
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Captura UTM da URL para levar para o atendimento e relatórios
-  useEffect(() => {
+  const [utm] = useState<UTM>(() => {
+    if (typeof window === "undefined") return {};
     const params = new URLSearchParams(window.location.search);
     const current: UTM = {};
     (
@@ -48,8 +48,8 @@ export default function FecharOrcamento() {
       const v = params.get(k);
       if (v) current[k] = v;
     });
-    setUtm(current);
-  }, []);
+    return current;
+  });
 
   const formattedPhone = useMemo(() => formatBRPhone(phone), [phone]);
 
