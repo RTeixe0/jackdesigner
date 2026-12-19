@@ -8,18 +8,29 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "node --test tests/portfolio.test.mjs",
-    "test:seo": "node --test tests/seo.test.mjs"
+    "test:seo": "node --test tests/seo.test.mjs",
+    "painel:local": "node scripts/painel.mjs local",
+    "painel:acesso": "node scripts/painel.mjs acesso",
+    "painel:gerar": "node scripts/painel.mjs gerar",
+    "test:painel": "node --test tests/painel.test.mjs",
+    "test:supabase": "node --conditions=react-server --test tests/supabase.test.mjs tests/storage.test.mjs",
+    "painel:senha": "node scripts/painel.mjs senha"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
     "embla-carousel-react": "^8.6.0",
+    "heic-to": "^1.6.7",
     "lucide-react": "^0.542.0",
     "next": "^16.5.3",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "server-only": "0.0.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^20",
+    "@types/node": "24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

@@ -3,6 +3,7 @@
 
 import Image from "next/image";
 import { useMemo, useRef, useState, useEffect, useCallback } from "react";
+import { servicos } from "@/data/catalogo";
 import portfolioRaw from "@/data/portfolio.json";
 
 /* =========================================================
@@ -127,6 +128,7 @@ function MasonryGallery({
           >
             {m.type === "image" ? (
               <Image
+                unoptimized={m.src.startsWith("/api/")}
                 src={m.src}
                 alt={m.alt}
                 width={m.w}
@@ -160,6 +162,7 @@ function MasonryGallery({
    Rótulos & Ordem
    ========================================================= */
 const CATEGORY_LABELS: Record<string, string> = {
+  ...Object.fromEntries(servicos.map((s) => [s.slug, s.nome])),
   acm: "ACM",
   letra_caixa: "Letra caixa",
   luminoso: "Luminoso",
@@ -181,7 +184,50 @@ export default function Portfolio() {
   const DEFAULT_W = 1600;
   const DEFAULT_H = 1200;
 
-  const items: Item[] = useMemo(() => {
+  const [recentes, atualizar] = useState<Item[]>([]);
+  useEffect(() => {
+    const abort = new AbortController();
+    async function reload() {
+      try {
+        const response = await fetch("/api/jack/galeria", {
+          cache: "no-store",
+          signal: abort.signal,
+        });
+        if (!response.ok) return;
+        const fotos: { id: string; title: string; service: string }[] =
+          await response.json();
+        const keys: Record<string, string> = {
+          "fachadas-em-acm": "acm",
+          "letras-caixa": "letra_caixa",
+          "letreiros-luminosos": "luminoso",
+        };
+        atualizar(
+          fotos.map((f, i) => ({
+            id: f.id,
+            category: keys[f.service] ?? f.service,
+            client: f.title,
+            ordem: i - fotos.length,
+            media: {
+              type: "image",
+              src: "/api/jack/foto?id=" + f.id,
+              alt: f.title,
+              w: 1600,
+              h: 1200,
+            },
+          })),
+        );
+      } catch {
+        /* O acervo estático permanece disponível. */
+      }
+    }
+    void reload();
+    window.addEventListener("focus", reload);
+    return () => {
+      abort.abort();
+      window.removeEventListener("focus", reload);
+    };
+  }, []);
+  const arquivo: Item[] = useMemo(() => {
     return (portfolioRaw as ItemJSON[]).map((d, i) => ({
       id: `${i}-${d.file_name}`,
       category: d.category,
@@ -197,6 +243,7 @@ export default function Portfolio() {
     }));
   }, []);
 
+  const items = useMemo(() => [...recentes, ...arquivo], [recentes, arquivo]);
   /* ===================== MODO CATEGORIA =====================
      - mostra 5 por categoria (menor `ordem` primeiro)
      - “ver mais +” revela o restante da categoria
@@ -232,12 +279,12 @@ export default function Portfolio() {
           key === "acm"
             ? "Fachadas em ACM, acabamento premium e durável."
             : key === "letra_caixa"
-            ? "Letras caixa para presença de marca com relevo."
-            : key === "luminoso"
-            ? "Luminosos com alta visibilidade noturna."
-            : key === "painel_impresso"
-            ? "Painéis impressos para comunicação visual ágil."
-            : undefined,
+              ? "Letras caixa para presença de marca com relevo."
+              : key === "luminoso"
+                ? "Luminosos com alta visibilidade noturna."
+                : key === "painel_impresso"
+                  ? "Painéis impressos para comunicação visual ágil."
+                  : undefined,
         itemsAll: allSorted,
         limit: 5,
       };
@@ -298,7 +345,7 @@ export default function Portfolio() {
 
   const prev = useCallback(() => {
     setLightboxIndex(
-      (i) => (i - 1 + lightboxItems.length) % lightboxItems.length
+      (i) => (i - 1 + lightboxItems.length) % lightboxItems.length,
     );
   }, [lightboxItems.length]);
 
@@ -445,11 +492,11 @@ export default function Portfolio() {
           >
             {(() => {
               const item = lightboxItems[lightboxIndex] as
-                | MediaImage
-                | MediaVideo;
+                MediaImage | MediaVideo;
               if (item.type === "image") {
                 return (
                   <Image
+                    unoptimized={item.src.startsWith("/api/")}
                     src={item.src}
                     alt={item.alt}
                     width={item.w}

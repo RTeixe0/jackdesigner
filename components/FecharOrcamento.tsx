@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Phone, CheckCircle2, Shield, Timer, Sparkles } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { servicos, projetos, site } from "@/data/catalogo";
+import { contar } from "@/lib/eventos";
 import { track, gtagEvent } from "@/lib/gtag";
 
 const WHATSAPP_NUMBER = "5519996565458"; // número do WhatsApp da Jack Designer
@@ -104,6 +105,7 @@ export default function FecharOrcamento() {
       track.contactWhatsApp({ location: "fechar_orcamento" });
 
       // Abre WhatsApp
+      contar("whatsapp");
       window.open(waLink, "_blank", "noopener,noreferrer");
       setSending(false);
     },

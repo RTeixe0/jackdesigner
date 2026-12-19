@@ -60,7 +60,7 @@ export default function RootLayout({
         {/* GA4 */}
         <Script id="gtag-init" strategy="afterInteractive">
           {`
-          if (location.hostname === "${new URL(site).hostname}") {
+          if (!location.pathname.startsWith("/painel") && location.hostname === "${new URL(site).hostname}") {
             const tag = document.createElement("script");
             tag.async = true;
             tag.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";

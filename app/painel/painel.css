@@ -1,0 +1,252 @@
+body:has(.owner) > :not(main, script, next-route-announcer) {
+  display: none;
+}
+.owner {
+  width: min(100% - 36px, 540px);
+  margin: auto;
+  padding: 0 0 calc(48px + env(safe-area-inset-bottom));
+  color: #fafafa;
+  font-size: 16px;
+}
+.owner header,
+.owner .row,
+.owner nav,
+.owner .numbers > div,
+.owner .pair,
+.owner button,
+.owner h2,
+.owner .posted {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.owner header,
+.owner .row {
+  justify-content: space-between;
+}
+.owner header {
+  height: 80px;
+  border-bottom: 1px solid #292929;
+  color: #ffda54;
+}
+.owner h1 {
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.owner h2 {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.owner h2 svg,
+.numbers svg,
+.owner .pick,
+.owner .symbol {
+  color: #ffd43b;
+}
+.owner p,
+.owner small {
+  font-size: 14px;
+  line-height: 1.52;
+  color: #bdbdbd;
+}
+.owner .note,
+.owner .local {
+  font-size: 13px;
+}
+.owner .local {
+  color: #d8bd70;
+  margin-bottom: 16px;
+}
+.owner button,
+.owner .pick {
+  cursor: pointer;
+}
+.owner button {
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.owner button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.owner .gold {
+  background: #ffd43b;
+  color: #13110a;
+  width: 100%;
+  height: 54px;
+  font-size: 17px;
+  margin-top: 22px;
+}
+.owner .quiet {
+  color: #ddd;
+  padding: 0 7px;
+}
+.owner nav {
+  background: #1b1b1b;
+  border-radius: 15px;
+  padding: 4px;
+  margin: 22px 0 16px;
+}
+.owner nav button,
+.owner .pair button {
+  flex: 1;
+  color: #bbb;
+}
+.owner nav button[aria-pressed="true"] {
+  color: #ffdc65;
+  background: #353128;
+}
+.owner .box {
+  background: #161616;
+  border: 1px solid #303030;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 20px 0;
+}
+.owner .login {
+  margin-top: clamp(44px, 12vh, 130px);
+  padding: 28px;
+}
+.owner .symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: #332c16;
+  margin-bottom: 18px;
+}
+.owner label {
+  display: block;
+  font-size: 15px;
+  font-weight: 550;
+  margin-top: 18px;
+}
+.owner input,
+.owner select {
+  display: block;
+  background: #0c0c0c;
+  border: 1px solid #414141;
+  color: white;
+  font-size: 16px;
+  border-radius: 11px;
+  min-height: 50px;
+  padding: 10px 12px;
+  width: 100%;
+  margin-top: 7px;
+}
+.owner .row select {
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+}
+.owner .pass,
+.owner .pick {
+  position: relative;
+}
+.owner .pass input {
+  padding-right: 52px;
+}
+.owner .pass button {
+  position: absolute;
+  right: 0;
+  top: 2px;
+  width: 48px;
+  color: #bbb;
+}
+.owner .feedback:not(:empty) {
+  color: #ffda54;
+  margin: 14px 0;
+}
+.owner .numbers {
+  padding: 3px 18px;
+  margin-bottom: 11px;
+}
+.owner .numbers > div {
+  min-height: 67px;
+  font-size: 15px;
+}
+.owner .numbers > div + div {
+  border-top: 1px solid #303030;
+}
+.owner .numbers strong {
+  margin-left: auto;
+  font-size: 26px;
+}
+.owner .pair {
+  margin: 16px 0 10px;
+}
+.owner .pair button {
+  color: #fff;
+  border: 1px solid #444;
+  font-size: 14px;
+  gap: 5px;
+}
+.owner a {
+  font-size: 14px;
+}
+.owner .pick {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border: 1px dashed #917d37;
+  border-radius: 14px;
+  padding: 22px 10px;
+  background: #211f16;
+  margin: 0;
+}
+.owner .pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  height: 100%;
+  cursor: pointer;
+}
+.owner .pick:focus-within {
+  outline: 2px solid #ffd43b;
+}
+.owner .pick img {
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.owner .upload p {
+  margin-top: 16px;
+}
+.owner .posted {
+  padding: 13px;
+  overflow-wrap: anywhere;
+}
+.owner .posted img {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.owner .posted button {
+  margin-left: auto;
+  color: #ffb8ac;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+}
+@media (max-width: 370px) {
+  .owner .pair {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .owner .box {
+    padding: 13px;
+  }
+  .owner .numbers > div {
+    font-size: 14px;
+  }
+}
