@@ -3,17 +3,19 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Phone, CheckCircle2, Shield, Timer, Sparkles } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { servicos, projetos, site } from "@/data/catalogo";
 import { track, gtagEvent } from "@/lib/gtag";
 
 const WHATSAPP_NUMBER = "5519996565458"; // número do WhatsApp da Jack Designer
 const SERVICES = [
-  "Fachada em ACM",
-  "Letra Caixa",
-  "Letreiro Luminoso",
-  "Painel Impresso",
+  ...servicos.map((s) => s.nome),
+  "Painel impresso",
+  "Adesivação",
+  "Envelopamento de veículos",
   "Projeto/Arte",
+  "Outro",
 ];
-
 type UTM = Partial<{
   utm_source: string;
   utm_medium: string;
@@ -23,10 +25,15 @@ type UTM = Partial<{
 }>;
 
 export default function FecharOrcamento() {
+  const query = useSearchParams();
+  const referencia = projetos.find((p) => p.slug === query.get("projeto"));
+  const inicial = servicos.find((s) => s.slug === query.get("servico"));
   const [name, setName] = useState("");
   const [phone, setPhone] = useState(""); // WhatsApp
-  const [service, setService] = useState<string>(SERVICES[0]);
-  const [message, setMessage] = useState("");
+  const [service, setService] = useState<string>(inicial?.nome ?? SERVICES[0]);
+  const [message, setMessage] = useState(
+    referencia ? "Referência: " + referencia.nome + ". " : "",
+  );
   const [agree, setAgree] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +68,7 @@ export default function FecharOrcamento() {
       `• Serviço: ${service}`,
       message.trim() ? `• Detalhes: ${message.trim()}` : "",
       utmString(utm),
-      `— Enviado pelo site jackdesign.com.br`,
+      `— Enviado pelo site ${new URL(site).hostname}`,
     ].filter(Boolean);
     return encodeURIComponent(lines.join("\n"));
   }, [name, formattedPhone, service, message, utm]);
@@ -79,7 +86,7 @@ export default function FecharOrcamento() {
 
       if (!isValid) {
         setError(
-          "Preencha nome, WhatsApp válido e aceite a política de contato."
+          "Preencha nome, WhatsApp válido e aceite a política de contato.",
         );
         return;
       }
@@ -100,7 +107,7 @@ export default function FecharOrcamento() {
       window.open(waLink, "_blank", "noopener,noreferrer");
       setSending(false);
     },
-    [isValid, service, utm, waLink]
+    [isValid, service, utm, waLink],
   );
 
   return (
@@ -117,26 +124,26 @@ export default function FecharOrcamento() {
         <div className="rounded-2xl border border-white/10 bg-[linear-gradient(180deg,#111,transparent)] p-6 sm:p-8 shadow-[0_10px_40px_rgba(0,0,0,.35)]">
           <div className="inline-flex items-center gap-2 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-3 py-1 text-xs text-[var(--brand-yellow)]">
             <Sparkles className="h-4 w-4" />
-            <span>Resposta rápida • Projeto sob medida</span>
+            <span>Atendimento no seu estabelecimento</span>
           </div>
 
           <h2 className="mt-4 text-2xl font-semibold sm:text-3xl">
-            Feche seu orçamento{" "}
-            <span className="text-[var(--brand-yellow)]">agora</span>
+            Prepare sua mensagem{" "}
+            <span className="text-[var(--brand-yellow)]">para o WhatsApp</span>
           </h2>
           <p className="mt-2 text-sm text-white/70">
             Fachadas em ACM, letras caixa e letreiros profissionais em{" "}
-            <strong>Mogi Guaçu</strong> e região. Envie seus dados e comece a
-            transformar a frente do seu negócio ainda hoje.
+            <strong>Mogi Guaçu</strong> e Mogi Mirim. Nos detalhes, informe sua
+            cidade. Ao abrir o WhatsApp, você poderá anexar as fotos do local.
           </p>
 
           <ul className="mt-6 space-y-3 text-sm">
-            <Benefit icon={Timer} text="Orçamento em até 72h" />
+            <Benefit icon={Timer} text="Visita e conferência das medidas" />
             <Benefit
               icon={CheckCircle2}
               text="Entrega e instalação profissional"
             />
-            <Benefit icon={Shield} text="Materiais premium e garantia" />
+            <Benefit icon={Shield} text="Prévia em 3D antes da fabricação" />
           </ul>
 
           <div className="mt-6 flex flex-wrap gap-3 text-xs text-white/60">
@@ -227,7 +234,7 @@ export default function FecharOrcamento() {
               />
               <span>
                 Autorizo contato por WhatsApp/telefone com base nos dados
-                preenchidos. Não compartilhamos suas informações com terceiros.
+                preenchidos.
               </span>
             </label>
 
@@ -276,7 +283,7 @@ export default function FecharOrcamento() {
             </div>
 
             <p className="mt-3 text-center text-xs text-white/60">
-              Sem compromisso • Horário comercial (seg–sex)
+              Confira a mensagem antes de enviar no WhatsApp.
             </p>
           </div>
         </form>

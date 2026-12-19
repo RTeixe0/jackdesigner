@@ -40,6 +40,7 @@ export default function Videos({
     el.playsInline = true;
   };
 
+  const section = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState(0);
 
   const playOnlySelected = useCallback(
@@ -63,15 +64,35 @@ export default function Videos({
         }
       });
     },
-    [embla]
+    [embla],
   );
 
   useEffect(() => {
     if (!embla) return;
-    const onSelect = () => playOnlySelected(embla);
+    const element = section.current;
+    if (!element) return;
+    const videos = videoRefs.current;
+    let visible = false;
+    const onSelect = () => {
+      if (!visible) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        videos.forEach((v) => v?.pause());
+        setSelected(embla.selectedScrollSnap());
+      } else playOnlySelected(embla);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) onSelect();
+      else videos.forEach((v) => v?.pause());
+    });
+    observer.observe(element);
     embla.on("select", onSelect);
     embla.on("reInit", onSelect);
-    onSelect();
+    return () => {
+      observer.disconnect();
+      embla.off("select", onSelect);
+      embla.off("reInit", onSelect);
+    };
   }, [embla, playOnlySelected]);
 
   const handleEnded = (i: number) => {
@@ -86,9 +107,18 @@ export default function Videos({
   );
 
   return (
-    <section id="videos" className="max-w-6xl mx-auto px-4 mt-10">
-
-      {/* Viewport */}
+    <section ref={section} id="videos" className="max-w-6xl mx-auto px-4 mt-10">
+      <div className="slide justify-center mb-5">
+        <button aria-label="Vídeo anterior" onClick={() => embla?.scrollPrev()}>
+          ←
+        </button>
+        <span>
+          {selected + 1} / {items.length}
+        </span>
+        <button aria-label="Próximo vídeo" onClick={() => embla?.scrollNext()}>
+          →
+        </button>
+      </div>
       <div ref={emblaRef} className="overflow-hidden">
         {/* Track - MENOR GAP e MENOR PADDING lateral */}
         <div className="flex gap-2 md:gap-3 px-2 md:px-4">
@@ -103,18 +133,11 @@ export default function Videos({
               >
                 {/* diretamente o vídeo: sem wrapper, sem borda, sem sombra */}
                 <video
+                  controls
+                  preload="none"
+                  aria-label={"Projeto em vídeo " + (i + 1)}
                   ref={(el) => setVideoRef(el, i)}
                   onEnded={() => handleEnded(i)}
-                  onClick={() => {
-                    const v = videoRefs.current[i];
-                    if (!v) return;
-                    if (v.paused) {
-                      const p = v.play();
-                      if (p && typeof p.catch === "function") p.catch(() => {});
-                    } else {
-                      v.pause();
-                    }
-                  }}
                   className="block rounded-xl mx-auto transition-all duration-250 ease-out"
                   style={{
                     maxHeight,

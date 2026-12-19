@@ -1,17 +1,10 @@
-// app/sitemap.ts
 import type { MetadataRoute } from "next";
-
+import { site, projetos, servicos } from "@/data/catalogo";
 export default function sitemap(): MetadataRoute.Sitemap {
-  const lastModified = new Date();
-
   return [
-    {
-      url: "https://jackdesign.com.br/",
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    // Quando novas páginas existirem, adicione aqui
-    // { url: "https://jackdesign.com.br/sobre", lastModified, changeFrequency: "monthly", priority: 0.6 },
-  ];
+    "/",
+    "/orcamento",
+    ...servicos.map((s) => "/servicos/" + s.slug),
+    ...projetos.map((p) => "/projetos/" + p.slug),
+  ].map((path) => ({ url: site + path }));
 }

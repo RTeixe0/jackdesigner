@@ -1,132 +1,78 @@
-// app/page.tsx
-import type { Metadata } from "next";
-import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Sobre from "@/components/Sobre";
 import Portfolio from "@/components/Portfolio";
-import Footer from "@/components/Footer";
 import Videos from "@/components/Videos";
-import FecharOrcamento from "@/components/FecharOrcamento";
-
-export const metadata: Metadata = {
-  title: "Fachadas e Letreiros em Mogi Guaçu | Jack Designer",
-  description:
-    "Fachadas em ACM, letras caixa e letreiros luminosos com execução premium em Mogi Guaçu. Projeto, fabricação e instalação completas.",
-  keywords: [
-    // termos principais
-    "fachadas Mogi Guaçu",
-    "fachadas em ACM",
-    "ACM Mogi Guaçu",
-    "letras caixa",
-    "letreiros luminosos",
-    "comunicação visual",
-    "letreiros Mogi Guaçu",
-    // long-tail locais + variações
-    "fachada ACM Mogi Mirim",
-    "letra caixa inox Mogi Guaçu",
-    "letra caixa PVC Mogi Guaçu",
-    "letreiro luminoso Mogi Guaçu",
-    "fachada ACM preço Mogi Guaçu",
-    "comunicação visual Mogi Mirim",
-    "fachadas comerciais Mogi Guaçu",
-    "letras caixa em ACM",
-  ],
-  alternates: { canonical: "https://jackdesign.com.br/" },
-  openGraph: {
-    type: "website",
-    url: "https://jackdesign.com.br/",
-    siteName: "Jack Designer",
-    title: "Fachadas e Letreiros em Mogi Guaçu | Jack Designer",
-    description:
-      "Projeto, fabricação e instalação de fachadas em ACM, letras caixa e letreiros luminosos em Mogi Guaçu e região.",
-    images: [
-      {
-        url: "https://jackdesign.com.br/og.jpg",
-        width: 1120,
-        height: 630,
-        alt: "Jack Designer — Fachadas e letreiros em Mogi Guaçu",
-      },
-    ],
-    locale: "pt_BR",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Fachadas e Letreiros em Mogi Guaçu | Jack Designer",
-    description:
-      "Execução premium em ACM, letras caixa e luminosos. Solicite um orçamento.",
-    images: ["https://jackdesign.com.br/og.jpg"],
-  },
-};
-
-// FAQ estruturado para SEO (sem alterar o layout)
-const faqJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: [
-    {
-      "@type": "Question",
-      name: "Quanto custa uma fachada em ACM?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "O valor depende de medidas, recortes, acabamento e instalação. Fazemos orçamento gratuito: envie largura/altura aproximadas e referências no WhatsApp.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Em quanto tempo a fachada fica pronta?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Projetos comuns de ACM e letras caixa levam em média de 7 a 15 dias após a aprovação do layout, dependendo da complexidade e agenda de instalação.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Vocês atendem só Mogi Guaçu?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Atendemos Mogi Guaçu e região — incluindo Mogi Mirim, Estiva Gerbi e Itapira. Consulte disponibilidade para outras cidades.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Vocês fazem projeto, fabricação e instalação?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Sim. Cuidamos do projeto (arte), fabricação com materiais premium e instalação profissional, com garantia de acabamento.",
-      },
-    },
-    {
-      "@type": "Question",
-      name: "Há garantia nos serviços?",
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: "Oferecemos garantia de instalação e materiais conforme especificação do projeto. Os termos variam por peça e acabamento.",
-      },
-    },
-  ],
-};
-
-export default function Page() {
+import { Cards, Processo } from "@/components/Catalogo";
+import { servicos, projetos, meta, site, fotoDe } from "@/data/catalogo";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowUpRight } from "lucide-react";
+export const metadata = meta(
+  "/",
+  "Fachadas e letreiros em Mogi Guaçu e Mogi Mirim | Jack Designer",
+  "Fachadas em ACM, letras caixa e luminosos em LED em Mogi Guaçu e Mogi Mirim. Veja projetos e peça um orçamento com visita ao seu estabelecimento.",
+);
+export default function Home() {
   return (
-    <div id="top">
-      <Header />
-      <main className="pt-36 md:pt-40 lg:pt-44">
-        <Hero />
-        <Videos />
-        <Sobre />
-        <Portfolio />
-
-        {/* CTA final: fecha-orçamento antes do footer */}
-        <FecharOrcamento />
-      </main>
-
-      <Footer />
-
-      {/* JSON-LD: FAQPage para resultado rico no Google */}
+    <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            url: site + "/",
+            name: "Jack Designer",
+            description: metadata.description,
+            inLanguage: "pt-BR",
+            publisher: { "@id": site + "/#empresa" },
+          }).replace(/</g, "\\u003c"),
+        }}
       />
-    </div>
+      <Hero />
+      <section className="wrap blockpad" id="servicos">
+        <p className="eyebrow">Serviços</p>
+        <h2 className="heading">Comunicação visual para empresas</h2>
+        <div className="cards services">
+          {servicos.map((s) => (
+            <Link key={s.slug} href={"/servicos/" + s.slug}>
+              <div className="photo">
+                <Image
+                  src={fotoDe(s.exemplo).foto}
+                  alt={fotoDe(s.exemplo).alt}
+                  fill
+                  sizes="(max-width:700px) 94vw,33vw"
+                />
+              </div>
+              <strong>
+                {s.nome}
+                <ArrowUpRight />
+              </strong>
+              <p>{s.resumo}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+      <section className="tone" id="projetos">
+        <div className="wrap blockpad">
+          <p className="eyebrow">Projetos</p>
+          <h2 className="heading">A marca de cada negócio</h2>
+          <Cards items={projetos.slice(0, 3)} />
+          <details>
+            <summary>Ver mais projetos</summary>
+            <Cards items={projetos.slice(3)} />
+          </details>
+        </div>
+      </section>
+      <Processo />
+      <div id="orcamento" className="wrap call">
+        <h2>Vamos conversar sobre seu projeto?</h2>
+        <Link className="btn" href="/orcamento">
+          Solicitar orçamento <ArrowUpRight />
+        </Link>
+      </div>
+      <Portfolio />
+      <h2 className="heading text-center">Projetos em vídeo</h2>
+      <Videos />
+    </>
   );
 }

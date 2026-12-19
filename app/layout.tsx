@@ -2,7 +2,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import FloatingWhatsApp from "@/components/FloatingWhatsApp";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { site, areas } from "@/data/catalogo";
 import ScrollToTop from "@/components/ScrollToTop";
 import Script from "next/script";
 import GA from "@/components/GA";
@@ -19,38 +21,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jackdesign.com.br"),
-  title: "Fachadas e Letreiros em Mogi Guaçu | Jack Designer",
-  description:
-    "Fachadas em ACM, letras caixa e luminosos com execução premium em Mogi Guaçu. Projeto, fabricação e instalação.",
-  alternates: { canonical: "https://jackdesign.com.br/" },
-  openGraph: {
-    type: "website",
-    url: "https://jackdesign.com.br/",
-    siteName: "Jack Designer",
-    title: "Fachadas e Letreiros em Mogi Guaçu | Jack Designer",
-    description:
-      "Fachadas em ACM, letras caixa e luminosos com execução premium em Mogi Guaçu. Projeto, fabricação e instalação.",
-    images: [
-      {
-        url: "/og.jpg",
-        width: 1120,
-        height: 630,
-        alt: "Jack Designer — letreiros e fachadas em Mogi Guaçu",
-      },
-    ],
-    locale: "pt_BR",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Fachadas e Letreiros em Mogi Guaçu | Jack Designer",
-    description:
-      "Fachadas em ACM, letras caixa e luminosos com execução premium.",
-    images: ["/og.jpg"],
-  },
+  metadataBase: new URL(site),
   robots: "index, follow, max-image-preview:large",
 };
-
 const GA_ID = "G-YH3XZBMVL7";
 
 export default function RootLayout({
@@ -60,40 +33,44 @@ export default function RootLayout({
 }) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "Organization",
+    "@id": site + "/#empresa",
     name: "Jack Designer",
-    url: "https://jackdesign.com.br/",
-    description:
-      "Fachadas em ACM, letras caixa e luminosos com execução premium em Mogi Guaçu.",
-    image: ["https://jackdesign.com.br/logo-horizontal.png"],
-    telephone: "+55 19 99656-5458",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "R. Antônio Alves Bueno, 35 - Jardim Suecia",
-      addressLocality: "Mogi Guaçu",
-      addressRegion: "SP",
-      postalCode: "13848-498",
-      addressCountry: "BR",
+    url: site + "/",
+    logo: site + "/logo-horizontal.png",
+    telephone: "+5519996565458",
+    areaServed: areas.map((name) => ({
+      "@type": "City",
+      name,
+      containedInPlace: { "@type": "State", name: "São Paulo" },
+    })),
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+5519996565458",
+      contactType: "Orçamentos",
+      availableLanguage: "pt-BR",
+      url: site + "/orcamento",
     },
-    priceRange: "$$",
-    areaServed: "Mogi Guaçu e região",
+    sameAs: ["https://www.instagram.com/jackdesigner/"],
   };
 
   return (
     <html lang="pt-BR">
       <head>
         {/* GA4 */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="afterInteractive"
-        />
         <Script id="gtag-init" strategy="afterInteractive">
           {`
+          if (location.hostname === "${new URL(site).hostname}") {
+            const tag = document.createElement("script");
+            tag.async = true;
+            tag.src = "https://www.googletagmanager.com/gtag/js?id=${GA_ID}";
+            document.head.appendChild(tag);
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             window.gtag = gtag;
             gtag('js', new Date());
             gtag('config', '${GA_ID}', { send_page_view: false });
+          }
           `}
         </Script>
       </head>
@@ -105,12 +82,18 @@ export default function RootLayout({
           <GA />
         </Suspense>
 
-        {children}
-
-        <FloatingWhatsApp
-          phone="5519996565458"
-          message="Olá! Vim pelo site da Jack Designer e gostaria de um orçamento para letreiros e fachadas. Pode me ajudar?"
-        />
+        <a className="skip" href="#conteudo">
+          Pular para o conteúdo
+        </a>
+        <Header />
+        <main id="conteudo">{children}</main>
+        <div className="wrap contacts">
+          <strong>Jack Designer</strong>
+          <a href="tel:+5519996565458">(19) 99656-5458</a>
+          <a href="https://wa.me/5519996565458">WhatsApp ↗</a>
+          <a href="https://www.instagram.com/jackdesigner/">Instagram ↗</a>
+        </div>
+        <Footer />
         <ScrollToTop />
 
         <script
