@@ -14,7 +14,8 @@
     "painel:gerar": "node scripts/painel.mjs gerar",
     "test:painel": "node --test tests/painel.test.mjs",
     "test:supabase": "node --conditions=react-server --test tests/supabase.test.mjs tests/storage.test.mjs",
-    "painel:senha": "node scripts/painel.mjs senha"
+    "painel:senha": "node scripts/painel.mjs senha",
+    "test:auth": "node --test tests/auth.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",

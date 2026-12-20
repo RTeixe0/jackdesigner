@@ -223,3 +223,17 @@ export async function removePhoto(id: string) {
   await sb.from("jd_photo").delete().eq("id", id).throwOnError();
   return true;
 }
+
+export async function revokeAccount(prefix: string) {
+  if (!/^[a-f0-9]{24}$/.test(prefix)) throw Error("Identificador inválido");
+  if (local)
+    db()
+      .prepare("delete from jd_session where id like ?")
+      .run(prefix + "%");
+  else
+    await server()
+      .from("jd_session")
+      .delete()
+      .like("id", prefix + "%")
+      .throwOnError();
+}

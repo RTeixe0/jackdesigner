@@ -51,6 +51,7 @@ if (mode === "acesso") {
       stdio: "inherit",
       env: {
         ...process.env,
+        JACK_AUTH_MODE: "atual",
         JACK_LOCAL: "1",
         JACK_OWNER_HASH: hash(key),
         JACK_LOCAL_DB: "file:" + resolve(dir, "dados.db"),

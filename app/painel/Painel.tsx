@@ -45,7 +45,18 @@ async function api(path: string, body?: FormData | Record<string, string>) {
   if (!res.ok) throw Object.assign(Error(data.erro), { status: res.status });
   return data;
 }
-export default function Painel() {
+export default function Painel({
+  emailLogin,
+  antigo,
+}: {
+  emailLogin: boolean;
+  antigo: boolean;
+}) {
+  type Etapa = "antigo" | "entrar" | "recuperar" | "redefinir";
+  const [etapa, passo] = useState<Etapa>(emailLogin ? "entrar" : "antigo");
+  const [endereco, email] = useState("");
+  const codigo = etapa === "redefinir",
+    pedir = etapa === "recuperar";
   const [info, set] = useState<Resumo | null>(null),
     [busy, wait] = useState(true),
     [notice, tell] = useState(""),
@@ -90,6 +101,12 @@ export default function Painel() {
     const t = setTimeout(() => void run(() => load(7), true), 0);
     return () => clearTimeout(t);
   }, [load, run]);
+  function mudar(next: Etapa) {
+    passo(next);
+    tell("");
+    show(false);
+  }
+
   function change(t: string) {
     tell("");
     select(t);
@@ -119,6 +136,8 @@ export default function Painel() {
               run(async () => {
                 await api("sair", {});
                 set(null);
+                email("");
+                mudar(emailLogin ? "entrar" : "antigo");
                 change("Resultados");
               })
             }
@@ -132,13 +151,39 @@ export default function Painel() {
       {!info ? (
         <form
           method="post"
+          key={etapa}
           className="box login"
           onSubmit={(e) => {
             e.preventDefault();
-            const senha = String(new FormData(e.currentTarget).get("senha"));
+            const form = new FormData(e.currentTarget);
+            const senha = String(form.get("senha") ?? "");
+            const data = { email: endereco.trim() };
             void run(async () => {
-              await api("entrar", { senha });
+              if (pedir) {
+                await api("recuperar", data);
+                mudar("redefinir");
+                return;
+              }
+              if (codigo) {
+                if (senha !== form.get("repetir")) {
+                  tell("As duas senhas precisam ser iguais.");
+                  return;
+                }
+                await api("redefinir", {
+                  ...data,
+                  senha,
+                  codigo: String(form.get("codigo")).trim(),
+                });
+                mudar("entrar");
+                tell("Senha atualizada. Entre com a nova senha.");
+                return;
+              }
+              await api(
+                "entrar",
+                etapa === "antigo" ? { senha } : { ...data, senha },
+              );
               show(false);
+              email("");
               await load(7);
             });
           }}
@@ -146,38 +191,139 @@ export default function Painel() {
           <div className="symbol">
             <LockKeyhole />
           </div>
-          <h1>Painel privado</h1>
-          <p>Entre para ver os resultados do site e publicar fotos.</p>
-          <input
-            type="hidden"
-            name="username"
-            value="Jack Designer"
-            autoComplete="username"
-          />
-          <label>
-            Senha
-            <div className="pass">
+          <h1>
+            {pedir
+              ? "Recuperar senha"
+              : codigo
+                ? "Nova senha"
+                : "Painel privado"}
+          </h1>
+          <p>
+            {pedir
+              ? "Informe seu e-mail para receber um código de acesso."
+              : codigo
+                ? "Se o e-mail estiver autorizado, você receberá um código. Confira também o spam."
+                : "Entre para ver os resultados do site e publicar fotos."}
+          </p>
+          {etapa !== "antigo" ? (
+            <label>
+              E-mail
               <input
-                name="senha"
-                type={visible ? "text" : "password"}
-                autoComplete="current-password"
+                name="email"
+                type="email"
+                value={endereco}
+                onChange={(e) => email(e.target.value)}
                 required
+                autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
+                maxLength={254}
+                readOnly={codigo}
               />
-              <button
-                type="button"
-                aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
-                onClick={() => show(!visible)}
-              >
-                {visible ? <EyeOff /> : <Eye />}
-              </button>
-            </div>
-          </label>
+            </label>
+          ) : (
+            <input
+              type="hidden"
+              name="username"
+              value="Jack Designer"
+              autoComplete="username"
+            />
+          )}
+          {codigo && (
+            <label>
+              Código do e-mail
+              <input
+                name="codigo"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+              />
+            </label>
+          )}
+          {!pedir && (
+            <label>
+              {codigo ? "Nova senha · 12 caracteres ou mais" : "Senha"}
+              <div className="pass">
+                <input
+                  name="senha"
+                  type={visible ? "text" : "password"}
+                  autoComplete={codigo ? "new-password" : "current-password"}
+                  minLength={codigo ? 12 : 1}
+                  maxLength={256}
+                  required
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                <button
+                  type="button"
+                  aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => show(!visible)}
+                >
+                  {visible ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </label>
+          )}
+          {codigo && (
+            <label>
+              Repita a nova senha
+              <input
+                type="password"
+                name="repetir"
+                autoComplete="new-password"
+                required
+                minLength={12}
+                maxLength={256}
+              />
+            </label>
+          )}
           <button className="gold" disabled={busy}>
-            Entrar <ChevronRight size={20} />
+            {pedir ? "Enviar código" : codigo ? "Salvar nova senha" : "Entrar"}{" "}
+            <ChevronRight size={20} />
           </button>
           {status}
+          {emailLogin && (
+            <div className="opcoes">
+              {etapa === "entrar" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => mudar("recuperar")}
+                >
+                  Esqueci minha senha
+                </button>
+              )}
+              {codigo && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => mudar("recuperar")}
+                >
+                  Solicitar outro código
+                </button>
+              )}
+              {etapa !== "entrar" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => mudar("entrar")}
+                >
+                  Voltar ao login
+                </button>
+              )}
+              {antigo && etapa === "entrar" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => mudar("antigo")}
+                >
+                  Usar acesso anterior
+                </button>
+              )}
+            </div>
+          )}
         </form>
       ) : (
         <>

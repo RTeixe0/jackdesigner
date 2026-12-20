@@ -250,3 +250,17 @@ body:has(.owner) > :not(main, script, next-route-announcer) {
     font-size: 14px;
   }
 }
+.owner .opcoes {
+  display: grid;
+  margin-top: 10px;
+  color: #ffdc65;
+}
+.owner .opcoes button + button {
+  color: #ddd;
+}
+.owner .login:has(input[name="codigo"]) {
+  margin-top: 20px;
+}
+.owner .login input[readonly] {
+  color: #bfbfbf;
+}

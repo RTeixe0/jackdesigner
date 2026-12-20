@@ -8,20 +8,39 @@ A pasta ignorada `.painel-local/` conserva a senha aleatória e o banco do compu
 
 Para executar os testes de integração, pare a prévia antes de usar a porta 3158. Execute `npm test`, `npm run lint`, `npm run build`, `npx tsc --noEmit`, `npm run test:seo` e `npm run test:painel`. O último inicia servidores temporários, verifica o bloqueio sem configuração e reinicia com SQLite isolado. Não utiliza a base da empresa.
 
-## Ativação no domínio público com Supabase Free
+## Ativação das contas individuais
 
-1. Confirme que está no projeto novo dedicado à Jack Designer, com Storage e Data API habilitados. Confira a tabela de migrações antes de aplicar. Caso ainda não tenha sido aplicada, execute uma única vez a migração [20261219220841_jack_painel.sql](supabase/migrations/20261219220841_jack_painel.sql) no SQL Editor desse projeto. No repositório ela fica em `supabase/migrations/`. O script pressupõe tabelas e bucket novos. Não use o projeto inativo.
-2. Confirme as quatro tabelas `jd_session`, `jd_daily`, `jd_limits` e `jd_photo` com RLS ativo. Os papéis anon e authenticated não recebem acesso às tabelas nem às funções `jd_count` e `jd_hit`. O bucket `jd-webp` deve permanecer privado, aceitando apenas image/webp de até 750.000 bytes. Não adicione políticas públicas. O login do dono é próprio do site e dispensa Supabase Auth. Mantenha o cadastro de usuários do Supabase fechado se não houver outro uso.
-3. Na Vercel, configure **somente no ambiente Production**, no servidor, as três variáveis abaixo. Não use o prefixo NEXT_PUBLIC. Não grave valores no Git nem compartilhe capturas de credenciais. O modo local não usa o Supabase e a URL de prévia da Vercel não libera o painel.
+Esta mudança não exige SQL novo. Preserve as tabelas com RLS e o bucket privado já configurados pela [migração inicial](supabase/migrations/20261219220841_jack_painel.sql). Não a reaplique. O painel mantém as permissões de banco restritas ao servidor.
 
-| Variável | Origem |
+### Antes da transição
+
+1. No projeto dedicado da empresa, mantenha o provedor de e-mail habilitado, a confirmação de e-mail obrigatória e desative cadastro público e login anônimo. Confirme por canal independente quem controla cada uma das duas caixas. Não autorize uma conta apenas porque o endereço coincide. Confira também o UUID e a procedência da conta no Supabase Auth. Não use papéis fornecidos pelo cliente.
+2. Para contas novas, um operador autorizado pode executar em ambiente privado de servidor `node scripts/provisionar.mjs owner` e, separadamente, `node scripts/provisionar.mjs admin`. Injete a URL e a chave secreta do projeto correto, os dois e-mails e a confirmação temporária `JACK_IDENTITY_CONFIRMED` igual ao papel da execução. O ID correspondente deve estar ausente. **Só use após comprovar a titularidade**. O script marca o endereço como confirmado, cria uma senha aleatória descartada, não envia mensagem e não adota contas existentes. Remova a confirmação temporária. Confira cada UUID em Authentication → Users. Nunca execute esse script no build ou exponha uma rota de provisionamento.
+3. Em Authentication → Email Templates → Reset Password, use o código `{{ .Token }}` no corpo, sem link ou redirecionamento. Exemplo de mensagem — “Digite o código {{ .Token }} no painel Jack Designer para definir sua senha. Se não pediu a alteração, ignore a mensagem. Não compartilhe o código.” Configure código de 6 a 10 dígitos e validade curta, por exemplo 10 minutos. Use senha de pelo menos 12 caracteres. Confira os [modelos oficiais](https://supabase.com/docs/guides/auth/auth-email-templates).
+4. O [envio padrão](https://supabase.com/docs/guides/auth/auth-smtp) é restrito aos membros da equipe do projeto e tem limite baixo. Para destinatários externos, configure SMTP próprio autorizado e verifique o remetente antes de ativar. Não dê acesso administrativo ao Supabase para contornar o limite. O painel responde igualmente para contas desconhecidas e falhas de entrega. A confirmação deve vir do recebimento efetivo por cada titular.
+
+### Configuração privada na Vercel
+
+Somente em Production e sem prefixo NEXT_PUBLIC. Não coloque valores em arquivos versionados, logs ou capturas.
+
+| Variáveis do servidor | Uso |
 | --- | --- |
-| `SUPABASE_URL` | URL do projeto no formato https://identificador.supabase.co |
-| `SUPABASE_SECRET_KEY` | Chave secreta do servidor do projeto dedicado, com prefixo sb_secret_. Ela tem privilégios elevados e ignora RLS. |
-| `JACK_OWNER_HASH` | Conteúdo exato do arquivo privado `~/.local/state/jackdesigner-producao/JACK_OWNER_HASH` |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Manter os valores existentes do projeto dedicado. |
+| `SUPABASE_PUBLISHABLE_KEY` | Chave do mesmo projeto com prefixo sb_publishable_ para o cliente de autenticação no servidor. |
+| `JACK_OWNER_ID`, `JACK_OWNER_EMAIL` | UUID e endereço confirmado do proprietário. |
+| `JACK_ADMIN_ID`, `JACK_ADMIN_EMAIL` | UUID e endereço confirmado do administrador. Os dois IDs e os dois endereços precisam ser distintos. |
+| `JACK_OWNER_HASH` | Manter até concluir os testes da transição. Remover ao ativar o modo final. |
+| `JACK_AUTH_MODE` | Escolher a etapa abaixo. Publicar a configuração de cada etapa apenas após autorização. |
 
-4. O acesso de produção já foi gerado neste computador. Para consultar somente a senha, abra um terminal privado na pasta do projeto e rode `npm --silent run painel:senha`. Guarde a senha no gerenciador do iPhone. Não compartilhe a tela, os valores ou os arquivos. A senha da prévia é diferente. Na primeira configuração de uma instalação nova, `npm run painel:gerar` cria uma pasta privada em `~/.local/state/jackdesigner-producao/` sem mostrar nenhum valor. O comando não sobrescreve acessos existentes. Somente o conteúdo de JACK_OWNER_HASH vai para a Vercel. Para uma rotação planejada, preserve a pasta antiga em local protegido até validar a nova credencial e atualizar o hash em produção. A mudança de hash invalida as sessões anteriores.
-5. Quando autorizado, publique a versão com essas variáveis. Abra https://www.jackdesigner.com.br/painel no Safari e valide a entrada, o compartilhamento e a publicação de uma foto autorizada. Em outra aba privada, confira o portfólio, uma visita e os cliques. Retire a foto de teste e verifique se desapareceu. O servidor precisa receber VERCEL_ENV=production e o host www.jackdesigner.com.br.
+1. **Atual** — sem a variável ou com `atual`, a senha existente continua funcionando.
+2. **Transição** — com `transicao`, mantenha o hash atual. Cada titular abre https://www.jackdesigner.com.br/painel no Safari, toca em **Esqueci minha senha**, recebe o código por e-mail, digita o código no painel, cria a senha e entra novamente. Teste Resultados, Fotos, Sair e novo acesso de cada perfil. Se a entrega falhar, mantenha o acesso anterior até corrigir. Se faltar a configuração das contas, a tela continua com o acesso anterior.
+3. **Final** — só depois das duas confirmações use `supabase` e retire `JACK_OWNER_HASH`. Verifique que a senha anterior e as sessões antigas são negadas. O modo final permanece fechado se faltarem dados das contas. Em caso de falha, corrija a configuração das contas sem reativar a senha anterior.
+
+Os dois papéis veem os resultados e podem publicar ou retirar fotos do painel. O servidor confere a identidade e o e-mail confirmado em cada acesso privado. A sessão local do painel dura até sete dias. **Sair** encerra a sessão atual. Uma troca de senha pelo código do painel invalida as sessões desse perfil. Em caso de perda de acesso, bloqueie a conta no Supabase e revogue as sessões no servidor antes de reabilitá-la.
+
+### Validação isolada
+
+Após o build e com a porta 3158 livre, execute `npm run test:auth`. O teste usa o SDK real com um servidor local simulado e banco temporário. Não envia mensagens. Ainda é necessário validar a identidade das contas, a entrega real dos códigos, o login no iPhone e as variáveis no ambiente autorizado.
 
 ## O que fica guardado
 
@@ -43,4 +62,4 @@ Referências oficiais de [chaves](https://supabase.com/docs/guides/api/api-keys)
 
 As métricas próprias começam com a ativação. Não recuperam histórico do Analytics, do Perfil da Empresa ou do Search Console. A contagem usa dias corridos em São Paulo incluindo hoje. Uma visita começa em uma aba nova ou após 30 minutos sem navegação ou cliques em links. Um clique em orçamento abre o formulário. WhatsApp inclui os links diretos e o botão de abertura no formulário. Nenhum deles confirma mensagem enviada, contrato ou venda. O botão de orçamento que leva diretamente ao WhatsApp conta só como WhatsApp.
 
-Os totais diários não incluem nome, telefone, conteúdo do orçamento nem endereço IP. O controle de volume usa identificadores derivados do IP com validade curta. A contagem pode variar por bloqueio de scripts, automação ou falha de rede. Não há rastreamento de pessoas únicas. As ações com a sessão ativa do dono são desconsideradas. A sessão dura até sete dias e pode ser encerrada em Sair. Não há cadastro aberto.
+Os totais diários não incluem nome, telefone, conteúdo do orçamento nem endereço IP. O controle de volume usa identificadores derivados do IP com validade curta. A contagem pode variar por bloqueio de scripts, automação ou falha de rede. Não há rastreamento de pessoas únicas. As ações com a sessão ativa do painel são desconsideradas. A sessão dura até sete dias e pode ser encerrada em Sair. Não há cadastro aberto.

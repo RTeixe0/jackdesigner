@@ -3,15 +3,24 @@ import {
   readPhoto,
   totals,
   revoke,
+  revokeAccount,
   count,
   removePhoto,
   publish,
 } from "@/lib/painel-dados";
-import { NextResponse, type NextRequest } from "next/server";
+import {
+  emailReady,
+  byEmail,
+  authenticate,
+  requestReset,
+} from "@/lib/painel-auth";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 import {
   configured,
+  accountPrefix,
+  oldReady,
   local,
   origin,
   cookie,
@@ -82,9 +91,10 @@ export async function POST(req: NextRequest, ctx: Context) {
       req.headers.get("x-jack") !== "1"
     )
       return fail("Origem inválida.", 403);
-    const sid = acao === "entrar" ? null : await session(req);
-    if (acao !== "entrar" && acao !== "evento" && !sid) return denied();
-    const limit = acao === "publicar" ? 3300000 : 512;
+    const login = ["entrar", "recuperar", "redefinir"].includes(acao);
+    const sid = login ? null : await session(req);
+    if (!login && acao !== "evento" && !sid) return denied();
+    const limit = acao === "publicar" ? 3300000 : login ? 2048 : 512;
     if (Number(req.headers.get("content-length")) > limit)
       return fail("Tamanho inválido.", 413);
     // O encaminhamento HTTP pode omitir Content-Length. Limite também o fluxo recebido.
@@ -110,13 +120,69 @@ export async function POST(req: NextRequest, ctx: Context) {
       req.headers.get("content-type") !== "application/json"
     )
       return fail("Formato inválido.");
-    if (acao === "entrar") {
-      if (await limited(req, "login", 8, 600)) return busy();
-      const body = await payload.json();
-      if (typeof body?.senha !== "string" || !valid(body.senha))
-        return fail("Senha incorreta. Confira e tente novamente.", 401);
+    if (login) {
+      const body = await payload.json().catch(() => null);
+      const email =
+        typeof body?.email === "string"
+          ? body.email.trim().toLowerCase().slice(0, 320)
+          : "";
+      const account = byEmail(email);
+      if (acao === "recuperar") {
+        if (!emailReady) return denied();
+        // A resposta independe da existência da conta e do tempo de entrega.
+        if (
+          !(await limited(req, "pedir", 5, 900)) &&
+          !(await limited(req, "email", 2, 900, email))
+        ) {
+          after(async () => {
+            if (account) await requestReset(account).catch(() => {});
+          });
+        }
+        return json({ ok: true }, 202);
+      }
+      const password = body?.senha;
+      const reset = acao === "redefinir";
+      if (await limited(req, reset ? "codigo" : "login", reset ? 6 : 8, 600))
+        return busy();
+      if (
+        email &&
+        (await limited(
+          req,
+          reset ? "codigo-conta" : "login-conta",
+          reset ? 8 : 15,
+          900,
+          email,
+        ))
+      )
+        return busy();
+      const invalid = () =>
+        fail(
+          reset
+            ? "Confira o código e a nova senha ou solicite outro código."
+            : "Não foi possível entrar. Confira os dados.",
+          401,
+        );
+      if (typeof password !== "string" || !password || password.length > 256)
+        return invalid();
+      if (reset) {
+        if (
+          !account ||
+          password.length < 12 ||
+          typeof body.codigo !== "string" ||
+          !/^\d{6,10}$/.test(body.codigo)
+        )
+          return invalid();
+        if (!(await authenticate(account, password, body.codigo)))
+          return invalid();
+        await revokeAccount(accountPrefix(account));
+        return json({ ok: true });
+      }
+      if (body.email === undefined) {
+        if (!oldReady || !valid(password)) return invalid();
+      } else if (!account || !(await authenticate(account, password)))
+        return invalid();
       const r = json({ ok: true });
-      r.cookies.set(cookie, await issue(), {
+      r.cookies.set(cookie, await issue(account), {
         httpOnly: true,
         sameSite: "strict",
         secure: !local,

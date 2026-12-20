@@ -38,6 +38,7 @@ test("painel com banco temporário e sem acesso a produção", async () => {
     const env = {
       ...process.env,
       NEXT_TELEMETRY_DISABLED: "1",
+      JACK_AUTH_MODE: "atual",
       JACK_LOCAL: configured ? "1" : "0",
       JACK_LOCAL_DB: "file:" + join(dir, "teste.db"),
       JACK_OWNER_HASH: configured
