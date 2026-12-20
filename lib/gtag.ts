@@ -1,5 +1,5 @@
 // lib/gtag.ts
-export const GA_ID = "G-YH3XZBMVL7";
+export const GA_ID = "G-PVX9C2S78J";
 
 export function gtagEvent(action: string, params?: Record<string, unknown>) {
   if (typeof window === "undefined") return;

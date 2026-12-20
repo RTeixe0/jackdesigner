@@ -8,6 +8,7 @@ import { site, areas } from "@/data/catalogo";
 import ScrollToTop from "@/components/ScrollToTop";
 import Script from "next/script";
 import GA from "@/components/GA";
+import { GA_ID } from "@/lib/gtag";
 import { Suspense } from "react";
 
 const geistSans = Geist({
@@ -24,7 +25,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   robots: "index, follow, max-image-preview:large",
 };
-const GA_ID = "G-YH3XZBMVL7";
 
 export default function RootLayout({
   children,

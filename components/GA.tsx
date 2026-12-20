@@ -2,10 +2,9 @@
 "use client";
 
 import { contar } from "@/lib/eventos";
+import { GA_ID } from "@/lib/gtag";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-
-const GA_ID = "G-YH3XZBMVL7";
 
 export default function GA() {
   const pathname = usePathname();
