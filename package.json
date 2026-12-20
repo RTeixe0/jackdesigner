@@ -15,11 +15,13 @@
     "test:painel": "node --test tests/painel.test.mjs",
     "test:supabase": "node --conditions=react-server --test tests/supabase.test.mjs tests/storage.test.mjs",
     "painel:senha": "node scripts/painel.mjs senha",
-    "test:auth": "node --test tests/auth.test.mjs"
+    "test:auth": "node --test tests/auth.test.mjs",
+    "test:google": "node --conditions=react-server --test tests/google.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.1",
     "embla-carousel-react": "^8.6.0",
+    "google-auth-library": "^10.9.1",
     "heic-to": "^1.6.7",
     "lucide-react": "^0.542.0",
     "next": "^16.5.3",

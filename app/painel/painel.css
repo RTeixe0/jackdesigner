@@ -264,3 +264,68 @@ body:has(.owner) > :not(main, script, next-route-announcer) {
 .owner .login input[readonly] {
   color: #bfbfbf;
 }
+.owner .reports {
+  overflow-wrap: anywhere;
+}
+.owner .reports p {
+  margin: 10px 0;
+}
+.owner .reports h2 {
+  margin-bottom: 10px;
+  color: #ffdb65;
+}
+.owner .reports summary {
+  cursor: pointer;
+  padding: 14px 0;
+  font-weight: 600;
+}
+.owner .reports details:not(.box),
+.owner .rank {
+  border-top: 1px solid #343434;
+}
+.owner .rank {
+  padding: 12px 0;
+}
+.owner .rank p {
+  color: #fff;
+  margin: 3px 0;
+}
+.owner .reports button {
+  color: #ffdb65;
+}
+.owner .metric {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.owner .metric > :not(:first-child) {
+  text-align: right;
+}
+.owner .reports input,
+.owner .reports select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 8px 0;
+}
+.owner .reports input[type="file"] {
+  height: auto;
+  padding: 10px;
+}
+@media (max-width: 420px) {
+  .owner nav button {
+    gap: 4px;
+    font-size: 14px;
+  }
+  .owner .reports .box {
+    padding: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .owner nav svg {
+    display: none;
+  }
+}

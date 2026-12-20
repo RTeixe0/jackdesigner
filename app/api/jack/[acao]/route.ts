@@ -67,6 +67,12 @@ export async function GET(req: NextRequest, ctx: Context) {
         headers: { ...headers, "Content-Type": "image/webp" },
       });
     }
+    if (acao === "google") {
+      if (req.headers.get("x-jack") !== "1" || !(await session(req)))
+        return denied();
+      const { dashboard } = await import("@/lib/google-relatorios");
+      return json(await dashboard(day()));
+    }
     if (acao !== "resumo") return fail("Não encontrado.", 404);
     if (!(await session(req))) return denied();
     const n = Number(q.get("dias") ?? 7);

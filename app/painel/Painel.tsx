@@ -1,7 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { siteAdvice } from "@/lib/relatorios";
+import Google from "./Google";
 import Image from "next/image";
 import {
+  Search,
   BarChart3,
   Camera,
   ChevronRight,
@@ -331,6 +334,7 @@ export default function Painel({
             {(
               [
                 ["Resultados", BarChart3],
+                ["Google", Search],
                 ["Fotos", Images],
               ] as const
             ).map(([label, Icon]) => (
@@ -352,7 +356,9 @@ export default function Painel({
             <p className="local">Prévia local · Apenas neste computador</p>
           )}
           {status}
-          {tab === "Resultados" ? (
+          {tab === "Google" ? (
+            <Google />
+          ) : tab === "Resultados" ? (
             <>
               <div className="row">
                 <h1>Seu site</h1>
@@ -395,6 +401,10 @@ export default function Painel({
                 aba após 30 minutos sem atividade. Cliques não confirmam
                 mensagens ou vendas.
               </p>
+              <section className="box">
+                <h2>Próximo passo</h2>
+                <p>{siteAdvice(info.totais)}</p>
+              </section>
               <button
                 className="gold"
                 disabled={busy}

@@ -30,7 +30,11 @@ test("Transição, autorização dos dois perfis, recuperação e corte definiti
   const credentials = (a) => ({ email: a.email, senha: a.password });
   try {
     await start("atual");
+    const google = (cookie) =>
+      fetch(endpoint + "google", { headers: { cookie, "x-jack": "1" } });
+    assert.equal((await google("")).status, 401);
     const legacy = await login({ senha: old });
+    assert.equal((await google(legacy)).status, 200);
     await start("transicao");
     assert.equal((await get(legacy)).status, 200);
     const oldLogin = await login({ senha: old });
@@ -79,6 +83,10 @@ test("Transição, autorização dos dois perfis, recuperação e corte definiti
       [admin, adminCookie],
     ]) {
       assert.equal((await get(cookie)).status, 200);
+      const report = await google(cookie);
+      assert.equal(report.status, 200);
+      assert.match(report.headers.get("cache-control"), /private, no-store/);
+      assert.deepEqual(await report.json(), {});
       const form = new FormData();
       form.set("titulo", "Teste");
       form.set("servico", "letras-caixa");
@@ -116,6 +124,7 @@ test("Transição, autorização dos dois perfis, recuperação e corte definiti
       const next = await login({ email: a.email, senha: payload.senha });
       assert.equal((await post("sair", {}, next)).status, 200);
       assert.equal((await get(next)).status, 401);
+      assert.equal((await google(next)).status, 401);
     }
     const expiring = await login(credentials(admin));
     expire();
